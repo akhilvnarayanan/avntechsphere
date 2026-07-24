@@ -1,0 +1,39 @@
+# Logs
+logs/
+*.log
+
+# Backups
+backups/
+
+# SSL certificates
+ssl/
+nginx/ssl/
+
+# PostgreSQL
+postgres/data/
+postgres/backups/
+
+# Redis
+redis/data/
+
+# Node / Next.js
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+
+# Environment files
+**/.env
+**/.env.local
+**/.env.production
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PNPM
+**/.pnpm-store/

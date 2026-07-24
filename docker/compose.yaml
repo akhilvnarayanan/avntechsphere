@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: avnts-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ../postgres/data:/var/lib/postgresql/data
+      - ../postgres/init:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7-alpine
+    container_name: avnts-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - ../redis/data:/data
+
+  app:
+    build:
+      context: ../apps/avntechsphere
+      dockerfile: Dockerfile
+    container_name: avnts-nextjs
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "${APP_PORT}:3000"
+
+  nginx:
+    image: nginx:alpine
+    container_name: avnts-nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${HTTP_PORT}:80"
+      - "${HTTPS_PORT}:443"
+    volumes:
+      - ../nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../nginx/conf.d:/etc/nginx/conf.d:ro
+
+networks:
+  default:
+    name: avnts-network
